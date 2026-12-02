@@ -268,7 +268,282 @@ dialog.guide{width:min(92vw,430px);padding:0;border-radius:16px;overflow:hidden}
 @media(max-width:1050px){.guidebtn{font-size:12px;padding:6px 9px;min-height:38px}}
 @media(max-width:900px){.guidebtn{font-size:12px;gap:4px;padding:6px 9px;min-height:40px;border-radius:7px}dialog.guide{width:calc(100vw - 28px);max-width:430px;margin:auto}.guide-head{padding:16px 16px 10px}.guide-head h2{font-size:18px}.guide-body{padding:14px 16px 2px;gap:11px}.guide-foot{padding:10px 16px 14px}}
 @media print{.yform,.wkadd{display:none!important}}
-</style></head><body><header><div class="brand"><span class="emblem">♔</span><div><strong>sugarballet</strong><small>DAILY PLANNER</small></div></div><nav id="nav" aria-label="주 메뉴"></nav><div class="headtools"><button type="button" id="guideBtn" class="quiet guidebtn" aria-haspopup="dialog" aria-controls="guide" title="사용법 보기"><span aria-hidden="true">?</span> 사용법</button><button id="today" class="quiet">오늘로</button></div></header><main><div class="intro"><div><div class="eyebrow">SUGARBALLET · DAILY PLANNER</div><h1 id="heading">오늘의 플래너</h1><p id="subheading">일정과 마음을 한 장씩 기록하는 나만의 다이어리.</p></div><span id="status" role="status">이 브라우저에 저장</span></div><div id="app"></div><footer>© sugarballet · <a href="https://www.instagram.com/sugar.ballet/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@sugar.ballet" target="_blank" rel="noopener">Threads</a> <span>기록은 현재 브라우저에만 보관됩니다.</span></footer></main><dialog id="modal"><form id="editor"><h2 id="dialogTitle"></h2><div id="fields"></div><div class="actions"><button type="button" class="quiet" id="cancel">취소</button><button class="primary" type="submit">저장</button></div></form></dialog><dialog id="daysheet" class="daysheet" aria-labelledby="dsTitle"><div class="ds-head"><div class="ds-t"><div class="eyebrow" id="dsSub">DAILY PLANNER</div><h2 id="dsTitle">날짜</h2></div><button type="button" class="ds-close" id="dsClose" aria-label="닫기">✕</button></div><div class="ds-body" id="dsBody"></div><div class="ds-foot"><button type="button" data-action="sheetMore">이 날 다이어리 · 스티커 더 보기 →</button></div></dialog><dialog id="guide" class="guide" aria-labelledby="guideTitle"><div class="guide-head"><div><div class="eyebrow">SUGARBALLET · GUIDE</div><h2 id="guideTitle">이렇게 쓰면 돼요</h2></div><button type="button" class="guide-close" id="guideClose" aria-label="닫기">✕</button></div><div class="guide-body"><div class="gstep"><span class="gico" aria-hidden="true">❀</span><div><b>오늘의 감사 한 줄</b><p>매일 한 줄 남기면 슈가가 따뜻한 응원을 건네요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">▦</span><div><b>달력 날짜 누르기</b><p>날짜를 누르면 일정·할 일·감사·스티커를 그 자리에서 바로 적고 꾸밀 수 있어요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">◷</span><div><b>연간·월간·주간·일간</b><p>상단 보기 탭에 맞춰 연간 목표·일정, 주간 목표까지 깔끔하게 관리해요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">⤓</span><div><b>저장 &amp; 백업</b><p>회원가입 없이 이 기기에 자동 저장돼요. 기기를 바꾸기 전엔 <b>설정 &gt; 백업 저장</b>을 한 번 눌러 주세요.</p></div></div></div><div class="guide-foot"><p class="guide-note">이 안내는 처음 한 번만 자동으로 떠요. 상단 <b>? 사용법</b> 버튼으로 언제든 다시 볼 수 있어요.</p><button type="button" class="primary" id="guideOk" autofocus>확인</button></div></dialog><input id="restoreFile" type="file" accept="application/json,.json" hidden><script>const ASSETS={};function assetHTML(s){return s.replace(/(?:src|href)="(assets\/[^"<>]+)"/g,(match,path)=>match.replace(path,ASSETS[path]||path));}
+/* ---- v6: 폰 ↔ PC 자동 연동(동기화 코드) ---- */
+.syncintro{font-size:12.5px;line-height:1.6;color:var(--muted);margin:0}
+.syncintro b{color:var(--ink)}
+.synccode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:11px 0 0}
+.synccode code{font:700 16.5px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.4px;background:var(--soft);color:var(--accent);border:1px dashed #d5c6e2;border-radius:8px;padding:8px 11px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;max-width:100%}
+.synccode button{flex-shrink:0;min-height:38px;font-size:12.5px}
+.syncstate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0 0;font-size:12px;color:var(--muted)}
+.syncbadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.2px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--accent);flex-shrink:0}
+.syncbadge.err{background:#fbe9ec;color:var(--red)}
+.syncbadge.wait{background:#f7f1e4;color:#8a6b34}
+.syncrow{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0 0}
+.syncrow button{font-size:12.5px;min-height:38px}
+.syncconnect{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+.syncconnect input{flex:1;min-width:140px;font-size:13px;letter-spacing:.2px}
+.syncconnect button{flex-shrink:0}
+#syNote.smallnote{margin-top:10px}
+#syNote.ok{color:var(--accent);font-weight:600}
+#syNote.err{color:var(--red);font-weight:600}
+@media(max-width:900px){
+  .synccode code{font-size:14.5px;padding:7px 9px}
+  .synccode button{min-height:40px}
+  .syncrow button{min-height:40px}
+}
+</style></head><body><header><div class="brand"><span class="emblem">♔</span><div><strong>sugarballet</strong><small>DAILY PLANNER</small></div></div><nav id="nav" aria-label="주 메뉴"></nav><div class="headtools"><button type="button" id="guideBtn" class="quiet guidebtn" aria-haspopup="dialog" aria-controls="guide" title="사용법 보기"><span aria-hidden="true">?</span> 사용법</button><button id="today" class="quiet">오늘로</button></div></header><main><div class="intro"><div><div class="eyebrow">SUGARBALLET · DAILY PLANNER</div><h1 id="heading">오늘의 플래너</h1><p id="subheading">일정과 마음을 한 장씩 기록하는 나만의 다이어리.</p></div><span id="status" role="status">이 브라우저에 저장</span></div><div id="app"></div><footer>© sugarballet · <a href="https://www.instagram.com/sugar.ballet/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@sugar.ballet" target="_blank" rel="noopener">Threads</a> <span>기록은 이 브라우저에 보관되고, 연동하면 클라우드에도 함께 보관됩니다.</span></footer></main><dialog id="modal"><form id="editor"><h2 id="dialogTitle"></h2><div id="fields"></div><div class="actions"><button type="button" class="quiet" id="cancel">취소</button><button class="primary" type="submit">저장</button></div></form></dialog><dialog id="daysheet" class="daysheet" aria-labelledby="dsTitle"><div class="ds-head"><div class="ds-t"><div class="eyebrow" id="dsSub">DAILY PLANNER</div><h2 id="dsTitle">날짜</h2></div><button type="button" class="ds-close" id="dsClose" aria-label="닫기">✕</button></div><div class="ds-body" id="dsBody"></div><div class="ds-foot"><button type="button" data-action="sheetMore">이 날 다이어리 · 스티커 더 보기 →</button></div></dialog><dialog id="guide" class="guide" aria-labelledby="guideTitle"><div class="guide-head"><div><div class="eyebrow">SUGARBALLET · GUIDE</div><h2 id="guideTitle">이렇게 쓰면 돼요</h2></div><button type="button" class="guide-close" id="guideClose" aria-label="닫기">✕</button></div><div class="guide-body"><div class="gstep"><span class="gico" aria-hidden="true">❀</span><div><b>오늘의 감사 한 줄</b><p>매일 한 줄 남기면 슈가가 따뜻한 응원을 건네요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">▦</span><div><b>달력 날짜 누르기</b><p>날짜를 누르면 일정·할 일·감사·스티커를 그 자리에서 바로 적고 꾸밀 수 있어요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">◷</span><div><b>연간·월간·주간·일간</b><p>상단 보기 탭에 맞춰 연간 목표·일정, 주간 목표까지 깔끔하게 관리해요.</p></div></div><div class="gstep"><span class="gico" aria-hidden="true">⤓</span><div><b>저장 &amp; 백업</b><p>회원가입 없이 이 기기에 자동 저장돼요. 기기를 바꾸기 전엔 <b>설정 &gt; 백업 저장</b>을 한 번 눌러 주세요. 설정에서 동기화 코드만 연결하면 폰과 PC가 자동 연동돼요.</p></div></div></div><div class="guide-foot"><p class="guide-note">이 안내는 처음 한 번만 자동으로 떠요. 상단 <b>? 사용법</b> 버튼으로 언제든 다시 볼 수 있어요.</p><button type="button" class="primary" id="guideOk" autofocus>확인</button></div></dialog><input id="restoreFile" type="file" accept="application/json,.json" hidden>
+<script>
+/* ===== 폰 ↔ PC 자동 연동 (Firestore REST · 회원가입 없음) ===== */
+(function(){
+'use strict';
+var PROJECT='sugarballet-planner', KEY='AIzaSyAYssw1JQByHyu7jGvRXccE5uIufDWiMek';
+var META_KEY='sugarballet_sync_v1', PRELINK_KEY='sugarballet_prelink_backup';
+var DEBOUNCE=800, POLL=15000, MIN_CODE=16;
+var $s=function(s){return document.querySelector(s)};
+var meta={code:'',lastSyncedAt:0};
+try{var rawMeta=localStorage.getItem(META_KEY);if(rawMeta){var om=JSON.parse(rawMeta);if(om&&typeof om.code==='string')meta={code:om.code,lastSyncedAt:Number(om.lastSyncedAt)||0};}}catch(e){}
+var state='idle', lastErr='', busy=false, pendTimer=null, dirty=false, pendingRemote=null;
+
+function connected(){return !!meta.code}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}}
+function docUrl(code){return 'https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents/planners/'+encodeURIComponent(code||meta.code)+'?key='+KEY}
+function whenText(at){if(!at)return '아직 없음';var diff=Date.now()-at;if(diff<0)diff=0;if(diff<60000)return '방금 전';if(diff<3600000)return Math.floor(diff/60000)+'분 전';var d=new Date(at);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function typing(){var ae=document.activeElement;if(!ae)return false;var tag=ae.tagName;if(tag!=='INPUT'&&tag!=='TEXTAREA'&&!ae.isContentEditable)return false;return !!(ae.closest&&ae.closest('#app,#daysheet'))}
+function errMsg(e,res){if(res){if(res.status===400||res.status===413)return '기록이 너무 커서 올리지 못했어요 (1MB까지)';if(res.status===403||res.status===401)return '서버 권한 오류가 났어요 (보안 규칙 확인)';if(res.status===404)return '동기화 코드를 찾을 수 없어요';return '서버 오류 ('+res.status+')'}if(e&&e.name==='TypeError')return '네트워크에 연결할 수 없어요';return (e&&e.message)||'동기화에 실패했어요'}
+
+function paint(){
+  var el=$s('#status');if(!el)return;
+  if(!connected()){el.textContent='이 브라우저에 저장';el.title='기록은 이 브라우저에 저장돼요';return}
+  if(state==='sync')el.textContent='☁️ 동기화 중';
+  else if(state==='err')el.textContent='☁️ 연동 오류';
+  else el.textContent='☁️ 동기화됨';
+  el.title=lastErr||'동기화 코드로 폰과 PC가 이어져 있어요';
+}
+function say(msg,kind){
+  var n=$s('#syNote');if(!n)return;
+  n.className='smallnote'+(kind?' '+kind:'');
+  n.textContent=msg;
+}
+function paintCard(){
+  var b=$s('#syBadge');
+  if(b){b.className='syncbadge'+(state==='err'?' err':state==='sync'?' wait':'');b.textContent=state==='sync'?'동기화 중':state==='err'?'확인 필요':'켜짐'}
+  var w=$s('#syWhen');if(w)w.textContent='마지막 동기화 · '+whenText(meta.lastSyncedAt);
+  paint();
+}
+
+function newCode(){
+  var a=new Uint8Array(16), ch='abcdefghijklmnopqrstuvwxyz0123456789', s='';
+  crypto.getRandomValues(a);
+  for(var i=0;i<16;i++)s+=ch[a[i]%ch.length];
+  return 'sugar-'+s;
+}
+
+function syncCard(){
+  var on=connected();
+  var head='<div class="sectionhead"><h2>☁️ 폰 ↔ PC 자동 연동</h2>'+(on?'<span class="syncbadge'+(state==='err'?' err':state==='sync'?' wait':'')+'" id="syBadge">'+(state==='sync'?'동기화 중':state==='err'?'확인 필요':'켜짐')+'</span>':'')+'</div>';
+  if(!on){
+    return '<section class="panel" id="syncCard">'+head+
+      '<p class="syncintro">코드를 한 번만 연결하면 <b>폰에서 적은 일정·할 일·감사 한 줄이 PC에도 그대로</b> 나타나요. 회원가입은 필요 없어요.</p>'+
+      '<div class="actions" style="margin-top:11px"><button type="button" class="primary" data-sy="create">새 동기화 코드 만들기</button></div>'+
+      '<p class="smallnote">지금 이 기기에 적힌 기록을 그대로 올리고 새 코드를 만들어요.</p>'+
+      '<div class="syncconnect"><input id="syCodeInput" type="text" placeholder="기존 동기화 코드 (16자 이상)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="기존 동기화 코드"><button type="button" data-sy="connect">연결</button></div>'+
+      '<p class="smallnote" id="syNote">다른 기기에서 만든 코드를 여기에 넣으면 같은 기록이 열려요.</p>'+
+      '</section>';
+  }
+  return '<section class="panel" id="syncCard">'+head+
+    '<p class="syncintro">이 코드를 넣은 기기끼리 기록이 <b>자동으로 맞춰져요</b>. 폰과 PC에 같은 코드를 넣어 두면 돼요.</p>'+
+    '<div class="synccode"><code id="syCode">'+esc(meta.code)+'</code><button type="button" data-sy="copy" id="syCopyBtn">코드 복사</button></div>'+
+    '<div class="syncstate"><span id="syWhen">마지막 동기화 · '+whenText(meta.lastSyncedAt)+'</span></div>'+
+    '<div class="syncrow"><button type="button" data-sy="now">지금 동기화</button><button type="button" data-sy="off" class="quiet danger">연결 해제</button></div>'+
+    '<p class="smallnote" id="syNote">코드를 아는 사람은 이 기록을 함께 볼 수 있어요. 코드는 나만 보관해 주세요.</p>'+
+    '</section>';
+}
+
+function afterSave(){
+  if(!connected())return;
+  var el=$s('#status');if(el)el.textContent='☁️ 동기화 중';
+  dirty=true;
+  clearTimeout(pendTimer);
+  pendTimer=setTimeout(function(){pendTimer=null;push();},DEBOUNCE);
+}
+
+function push(){
+  if(!connected()||busy){return Promise.resolve(false)}
+  if(!navigator.onLine){state='err';lastErr='오프라인 상태예요';paint();paintCard();return Promise.resolve(false)}
+  busy=true;state='sync';paint();paintCard();
+  var ts=Math.max(Date.now(),(meta.lastSyncedAt||0)+1);
+  var body=JSON.stringify({fields:{payload:{stringValue:JSON.stringify(db)},updatedAt:{integerValue:String(ts)}}});
+  return fetch(docUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:body}).then(function(res){
+    if(!res.ok)throw {status:res.status};
+    meta.lastSyncedAt=ts;saveMeta();state='ok';lastErr='';dirty=false;
+    paint();paintCard();say('동기화됐어요 · '+whenText(ts),'ok');
+    return true;
+  }).catch(function(e){
+    state='err';lastErr=errMsg(e,e&&e.status?{status:e.status}:null);
+    paint();paintCard();say(lastErr,'err');
+    return false;
+  }).then(function(r){busy=false;return r});
+}
+
+function applyRemote(newDb,at){
+  db=newDb;
+  meta.lastSyncedAt=at||Date.now();saveMeta();
+  dirty=false;
+  try{localStorage.setItem(store,JSON.stringify(db))}catch(e){}
+  render();
+  var sheet=$s('#daysheet');
+  if(sheet&&sheet.open&&typeof refreshSheet==='function')refreshSheet();
+  state='ok';lastErr='';paint();paintCard();
+  var el=$s('#status');if(el){el.textContent='☁️ 새 기록 받음';setTimeout(function(){paint()},2600)}
+}
+
+function pull(force){
+  if(!connected()||busy)return Promise.resolve({applied:false,skipped:true});
+  if(!navigator.onLine){state='err';lastErr='오프라인 상태예요';paint();paintCard();return Promise.resolve({applied:false,error:lastErr})}
+  busy=true;state='sync';paint();paintCard();
+  var out={applied:false};
+  return fetch(docUrl(),{method:'GET',cache:'no-store'}).then(function(res){
+    if(res.status===404){out.missing=true;return null}
+    if(!res.ok)throw {status:res.status};
+    return res.json();
+  }).then(function(doc){
+    if(!doc)return null;
+    var f=(doc&&doc.fields)||{};
+    var raw=(f.payload&&f.payload.stringValue)||'';
+    if(!raw)throw new Error('서버에 기록이 비어 있어요');
+    var at=Number((f.updatedAt&&(f.updatedAt.integerValue||f.updatedAt.doubleValue))||0)||0;
+    if(!force&&at<=(meta.lastSyncedAt||0))return null;
+    var parsed;
+    try{parsed=validate(JSON.parse(raw))}catch(e){throw new Error('서버 기록 형식이 맞지 않아요')}
+    if(JSON.stringify(parsed)===JSON.stringify(db)){meta.lastSyncedAt=at;saveMeta();dirty=false;return null}
+    if(typing()&&!force){pendingRemote={db:parsed,at:at};return null}
+    applyRemote(parsed,at);out.applied=true;
+    return null;
+  }).then(function(){
+    if(!out.applied&&state!=='err'){state='ok';paint();paintCard()}
+    busy=false;return out;
+  }).catch(function(e){
+    state='err';lastErr=errMsg(e,e&&e.status?{status:e.status}:null);
+    paint();paintCard();out.error=lastErr;
+    busy=false;return out;
+  });
+}
+
+function tick(){
+  if(!connected()||busy)return;
+  if(pendTimer)return;
+  if(dirty){push();return}
+  if(pendingRemote&&!typing()){var p=pendingRemote;pendingRemote=null;applyRemote(p.db,p.at);return}
+  pull();
+}
+
+function connect(raw){
+  var code=String(raw||'').trim();
+  if(code.length<MIN_CODE){say('동기화 코드는 16자 이상이에요. 코드를 다시 확인해 주세요.','err');return Promise.resolve(false)}
+  if(busy)return Promise.resolve(false);
+  busy=true;say('코드를 확인하는 중...','');
+  var out=false;
+  return fetch(docUrl(code),{method:'GET',cache:'no-store'}).then(function(res){
+    if(res.status===404){say('그 코드로 저장된 기록이 없어요. 코드를 다시 확인해 주세요.','err');return null}
+    if(!res.ok)throw {status:res.status};
+    return res.json();
+  }).then(function(doc){
+    if(!doc)return;
+    var f=doc.fields||{};
+    var raw=(f.payload&&f.payload.stringValue)||'';
+    if(!raw)throw new Error('서버 기록이 비어 있어요');
+    var at=Number((f.updatedAt&&(f.updatedAt.integerValue||f.updatedAt.doubleValue))||0)||0;
+    var remote=validate(JSON.parse(raw));
+    var hasLocal=Object.keys(db.days||{}).length>0||Object.keys(db.goals||{}).length>0||Object.keys(db.yearEvents||{}).length>0||(db.habits&&db.habits.length>0);
+    if(hasLocal&&!confirm('이 기기에 적어 둔 기록이 있어요.\n연결하면 이 기기의 기록이 그 코드에 저장된 기록으로 바뀝니다.\n계속할까요? (지금 기록은 이 기기 안에 따로 보관해 둡니다)')){say('연결을 취소했어요.','');return}
+    if(hasLocal){try{localStorage.setItem(PRELINK_KEY,JSON.stringify({at:Date.now(),from:meta.code||'',db:db}))}catch(e){}}
+    meta={code:code,lastSyncedAt:at};saveMeta();
+    db=remote;
+    try{localStorage.setItem(store,JSON.stringify(db))}catch(e){}
+    dirty=false;out=true;state='ok';lastErr='';
+    render();paint();paintCard();
+    say('연결됐어요. 그 코드에 저장된 기록을 불러왔어요.','ok');
+  }).catch(function(e){
+    say(errMsg(e,e&&e.status?{status:e.status}:null),'err');
+  }).then(function(){busy=false;return out});
+}
+
+function create(){
+  if(busy)return Promise.resolve(false);
+  var prev=meta.code, prevAt=meta.lastSyncedAt, code=newCode();
+  say('새 코드를 만들고 이 기기의 기록을 올리는 중...','');
+  meta={code:code,lastSyncedAt:0};
+  return push().then(function(ok){
+    if(!ok){meta={code:prev,lastSyncedAt:prevAt};saveMeta();render();paint();say('코드를 만들지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.','err');return false}
+    saveMeta();state='ok';render();paint();
+    say('새 동기화 코드를 만들었어요. 이 코드를 다른 기기에 넣어 보세요.','ok');
+    return true;
+  });
+}
+
+function now(){
+  if(!connected())return;
+  if(busy){say('지금 맞추는 중이에요...','');return}
+  say('서버와 맞추는 중...','');
+  pull().then(function(r){
+    if(r.applied){say('다른 기기의 최신 기록을 받았어요.','ok');return}
+    if(r.error){say(r.error,'err');return}
+    if(r.missing){say('서버에 기록이 아직 없어요. 다시 시도해 주세요.','err');return}
+    if(pendingRemote&&!typing()){var p=pendingRemote;pendingRemote=null;applyRemote(p.db,p.at);say('새 기록을 받았어요.','ok');return}
+    push().then(function(ok){say(ok?'지금 기록을 서버에 올렸어요.':'업로드하지 못했어요. '+lastErr,ok?'ok':'err')});
+  });
+}
+
+function disconnect(){
+  if(!confirm('이 기기의 동기화를 끊을까요?\n기록은 이 기기에 그대로 남아 있어요.'))return;
+  meta={code:'',lastSyncedAt:0};saveMeta();
+  clearTimeout(pendTimer);pendTimer=null;pendingRemote=null;dirty=false;
+  state='idle';lastErr='';paint();render();
+}
+
+function copyCode(btn){
+  var code=meta.code;if(!code)return;
+  var done=function(ok){
+    if(btn&&btn.isConnected){var old=btn.textContent;btn.textContent=ok?'복사됨 ✓':'코드를 선택해 주세요';setTimeout(function(){if(btn.isConnected)btn.textContent=old},1700)}
+    say(ok?'동기화 코드를 복사했어요.':'복사가 막혔어요. 코드를 길게 눌러 선택해 주세요.',ok?'ok':'err');
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){done(true)},function(){done(fallbackCopy(code))});
+  }else done(fallbackCopy(code));
+}
+function fallbackCopy(text){
+  try{var t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.top='-1000px';document.body.appendChild(t);t.select();var ok=document.execCommand('copy');document.body.removeChild(t);return ok}catch(e){return false}
+}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-sy]'):null;
+  if(!b)return;
+  var a=b.getAttribute('data-sy');
+  if(a==='create')create();
+  else if(a==='connect'){var i=$s('#syCodeInput');connect(i?i.value:'')}
+  else if(a==='copy'){copyCode(b)}
+  else if(a==='now'){now()}
+  else if(a==='off'){disconnect()}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  if(e.target&&e.target.id==='syCodeInput'){e.preventDefault();connect(e.target.value)}
+});
+document.addEventListener('focusout',function(){
+  setTimeout(function(){if(pendingRemote&&!typing()){var p=pendingRemote;pendingRemote=null;applyRemote(p.db,p.at)}},280);
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+window.addEventListener('focus',function(){tick()});
+window.addEventListener('online',function(){tick()});
+setInterval(tick,POLL);
+setTimeout(tick,1200);
+setTimeout(function(){if(connected())paint()},50);
+
+window.syncCard=syncCard;
+window.syAfterSave=afterSave;
+})();
+</script>
+<script>const ASSETS={};function assetHTML(s){return s.replace(/(?:src|href)="(assets\/[^"<>]+)"/g,(match,path)=>match.replace(path,ASSETS[path]||path));}
 const HOLIDAYS={"2026-01-01":"신정","2026-02-16":"설 연휴","2026-02-17":"설날","2026-02-18":"설 연휴","2026-03-01":"삼일절","2026-03-02":"대체공휴일","2026-05-01":"노동절","2026-05-05":"어린이날","2026-05-24":"부처님오신날","2026-05-25":"대체공휴일","2026-06-03":"지방선거일","2026-06-06":"현충일","2026-07-17":"제헌절","2026-08-15":"광복절","2026-08-17":"대체공휴일","2026-09-24":"추석 연휴","2026-09-25":"추석","2026-09-26":"추석 연휴","2026-10-03":"개천절","2026-10-05":"대체공휴일","2026-10-09":"한글날","2026-12-25":"성탄절","2027-01-01":"신정","2027-02-06":"설 연휴","2027-02-07":"설날","2027-02-08":"설 연휴","2027-02-09":"대체공휴일","2027-03-01":"삼일절","2027-05-01":"노동절","2027-05-03":"대체공휴일","2027-05-05":"어린이날","2027-05-13":"부처님오신날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"대체공휴일","2027-08-15":"광복절","2027-08-16":"대체공휴일","2027-09-14":"추석 연휴","2027-09-15":"추석","2027-09-16":"추석 연휴","2027-10-03":"개천절","2027-10-04":"대체공휴일","2027-10-09":"한글날","2027-10-11":"대체공휴일","2027-12-25":"성탄절","2027-12-27":"대체공휴일"};
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];const COLORS=['#806494','#b56c85','#588b83','#567fa3','#a48453'];const THEMES=[['라벤더','#806494','#eee5f3','#f4f0f6'],['로즈','#9d526c','#f7e5eb','#f9f0f2'],['민트','#42786f','#e3f1eb','#eff6f2'],['블루','#4f759d','#e3edf9','#f0f5fa'],['아이보리','#896b46','#f4eadb','#faf5ed']];const SPIRITS=[['etu','에튜','균형'],['ara','아라','성장'],['piru','피루','집중'],['shangz','샹즈','도전'],['alle','알레','꾸준함']];const SPIRIT_FACES=['미소','기쁨','표정','포근한 미소','놀람'];
 const EMO=[['proud','뿌듯'],['tired','피곤'],['dizzy','멘붕'],['fighting','파이팅'],['jump','신남'],['cry','울먹'],['angry','삐짐'],['love','설렘'],['surprised','깜짝']];
@@ -283,7 +558,7 @@ const GAVAPOS={3:[30,2],5:[25,5],8:[30,2]};function gava(k){const i=parse(k).get
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), store='sugar-kingdom-v1', empty=()=>({version:1,days:{},goals:{},habits:[],theme:'season',yearGoals:{},yearEvents:{},weekGoals:{},});const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pad=n=>String(n).padStart(2,'0'),key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,parse=k=>{let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)},today=key(new Date()),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9),dateValid=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&key(parse(k))===k, txt=v=>typeof v==='string', isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);let db=empty(),loadError=false;try{let v=localStorage.getItem(store);if(v)db=validate(JSON.parse(v))}catch(e){loadError=true}let sel=today,page='planner',view='month',filter='all',stickerGroup='전체',dsGroup='전체',jumpOpen=false,gMonth=null,gTimer=null,yevDate='';const openKeys=new Set(['events','tasks','line']);const hasHolidays=y=>Object.keys(HOLIDAYS).some(k=>k.startsWith(y));let modalCallback=null;
 function validate(v){if(!isObj(v)||v.version!==1||!isObj(v.days)||!isObj(v.goals)||!Array.isArray(v.habits)||!['season','0','1','2','3','4'].includes(v.theme))throw Error('지원하지 않는 백업 형식');const z=empty();z.theme=v.theme;const clean=(s,n=20000)=>{if(!txt(s)||s.length>n)throw Error('텍스트 형식 오류');return s};for(const [k,d] of Object.entries(v.days)){if(!dateValid(k)||!isObj(d)||!Array.isArray(d.events)||!Array.isArray(d.tasks)||!Array.isArray(d.stickers)||!isObj(d.habit))throw Error('날짜 기록 오류');let q={events:[],tasks:[],stickers:[],habit:{},memo:clean(d.memo),journal:clean(d.journal),line:clean(d.line),memory:clean(d.memory),mood:clean(d.mood,50),gratitude:txt(d.gratitude)?clean(d.gratitude):''};for(const e of d.events){if(!isObj(e)||!COLORS.includes(e.color)||!txt(e.time)||!(e.time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)))throw Error('일정 오류');q.events.push({id:clean(e.id,100),title:clean(e.title,300),time:e.time,color:e.color})}for(const t of d.tasks){if(!isObj(t)||typeof t.done!=='boolean'||!['normal','high','low'].includes(t.priority))throw Error('할 일 오류');q.tasks.push({id:clean(t.id,100),title:clean(t.title,300),done:t.done,priority:t.priority})}for(const s of d.stickers){if(!isObj(s)||!STICKERS.some(x=>x.id===s.type)||![32,48,64,80].includes(s.size))throw Error('스티커 오류');q.stickers.push({id:clean(s.id,100),type:s.type,size:s.size})}for(const [id,on] of Object.entries(d.habit)){if(!/^[a-z0-9]+$/.test(id)||typeof on!=='boolean')throw Error('습관 기록 오류');q.habit[id]=on}z.days[k]=q}for(const [k,g] of Object.entries(v.goals)){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k))throw Error('목표 오류');z.goals[k]=clean(g)}for(const [k,g] of Object.entries(v.yearGoals||{})){if(!/^\d{4}$/.test(k))throw Error('연간 목표 오류');z.yearGoals[k]=clean(g)}for(const [k,arr] of Object.entries(v.yearEvents||{})){if(!/^\d{4}$/.test(k)||!Array.isArray(arr))throw Error('연간 일정 오류');z.yearEvents[k]=arr.map(e=>{if(!isObj(e))throw Error('연간 일정 오류');const full=txt(e.date)&&e.date.length===10?e.date:`${k}-${String(e.date||'')}`;if(!dateValid(full))throw Error('연간 일정 오류');return {id:txt(e.id)&&e.id?clean(e.id,100):uid(),date:txt(e.date)&&e.date.length===10?e.date:String(e.date||''),title:clean(e.title,300),color:COLORS.includes(e.color)?e.color:COLORS[0]}})}for(const [k,g] of Object.entries(v.weekGoals||{})){if(!dateValid(k))throw Error('주간 목표 오류');z.weekGoals[k]=clean(g)}for(const h of v.habits){if(!isObj(h)||!COLORS.includes(h.color)||!/^[a-z0-9]+$/.test(h.id))throw Error('습관 오류');z.habits.push({id:h.id,title:clean(h.title,300),color:h.color})}return z}
-const blank=()=>({events:[],tasks:[],stickers:[],habit:{},memo:'',journal:'',line:'',memory:'',mood:'',gratitude:''});function day(k=sel){return db.days[k]||blank()}function ensure(k=sel){return db.days[k]||(db.days[k]=blank())}function save(){try{localStorage.setItem(store,JSON.stringify(db));$('#status').textContent='자동 저장 완료';loadError=false}catch(e){$('#status').textContent='저장 실패 · 백업 필요';alert('브라우저에 저장하지 못했습니다. 설정에서 백업 파일을 내려받아 주세요.')}}function commit(){save();render()}function numDays(y,m){return new Date(y,m+1,0).getDate()}function changeDate(n){let d=parse(sel);d.setDate(d.getDate()+n);sel=key(d)}function move(n){let d=parse(sel);if(view==='day')d.setDate(d.getDate()+n);else if(view==='week')d.setDate(d.getDate()+7*n);else {let dd=d.getDate();d.setDate(1);if(view==='year')d.setFullYear(d.getFullYear()+n);else d.setMonth(d.getMonth()+n);d.setDate(Math.min(dd,numDays(d.getFullYear(),d.getMonth())))}sel=key(d);render()}const pages=[['planner','▦','플래너'],['tasks','☑','할 일'],['habits','◷','습관'],['diary','✎','다이어리'],['decorate','✧','꾸미기'],['settings','⚙','설정']];const act=(a,b='')=>`data-action="${a}" data-value="${esc(b)}"`;const button=(label,a,b='',cl='')=>`<button type="button" class="${cl}" ${act(a,b)}>${label}</button>`;const section=(title,body,extra='',cls='')=>`<section class="panel ${cls}"><div class="sectionhead"><h2>${title}</h2>${extra}</div>${body}</section>`;const fold=(key,title,body,extra='',cls='',summary='')=>{const open=openKeys.has(key);return `<section class="panel fold ${cls} ${open?'open':''}" id="fold-${key}"><div class="sectionhead"><h2><button type="button" class="foldhead" aria-expanded="${open}" aria-controls="foldbody-${key}" ${act('fold',key)}><span class="chev" aria-hidden="true">▾</span>${title}${summary?`<span class="foldsum">${summary}</span>`:''}</button></h2>${extra}</div><div class="foldbody" id="foldbody-${key}">${body}</div></section>`};const emptyMsg=s=>`<div class="empty">${s}</div>`;const format=k=>{const d=parse(k);return `${d.getMonth()+1}월 ${d.getDate()}일 · ${'일월화수목금토'[d.getDay()]}요일`};const getSticker=id=>STICKERS.find(s=>s.id===id);const img=(s,w=48)=>`<img src="${s.src}" alt="${esc(s.name)}" width="${w}" height="${w}">`;const colorSafe=c=>COLORS.includes(c)?c:COLORS[0];function setTheme(){const m=parse(sel).getMonth();let i=db.theme==='season'?[0,3,2,1,1,3,2,3,1,4,0,1][m]:Number(db.theme);let t=THEMES[i]||THEMES[0];['--accent','--soft','--bg'].forEach((x,j)=>document.documentElement.style.setProperty(x,t[j+1]))}
+const blank=()=>({events:[],tasks:[],stickers:[],habit:{},memo:'',journal:'',line:'',memory:'',mood:'',gratitude:''});function day(k=sel){return db.days[k]||blank()}function ensure(k=sel){return db.days[k]||(db.days[k]=blank())}function save(){try{localStorage.setItem(store,JSON.stringify(db));$('#status').textContent='자동 저장 완료';loadError=false}catch(e){$('#status').textContent='저장 실패 · 백업 필요';alert('브라우저에 저장하지 못했습니다. 설정에서 백업 파일을 내려받아 주세요.');return}if(typeof syAfterSave==='function')syAfterSave()}function commit(){save();render()}function numDays(y,m){return new Date(y,m+1,0).getDate()}function changeDate(n){let d=parse(sel);d.setDate(d.getDate()+n);sel=key(d)}function move(n){let d=parse(sel);if(view==='day')d.setDate(d.getDate()+n);else if(view==='week')d.setDate(d.getDate()+7*n);else {let dd=d.getDate();d.setDate(1);if(view==='year')d.setFullYear(d.getFullYear()+n);else d.setMonth(d.getMonth()+n);d.setDate(Math.min(dd,numDays(d.getFullYear(),d.getMonth())))}sel=key(d);render()}const pages=[['planner','▦','플래너'],['tasks','☑','할 일'],['habits','◷','습관'],['diary','✎','다이어리'],['decorate','✧','꾸미기'],['settings','⚙','설정']];const act=(a,b='')=>`data-action="${a}" data-value="${esc(b)}"`;const button=(label,a,b='',cl='')=>`<button type="button" class="${cl}" ${act(a,b)}>${label}</button>`;const section=(title,body,extra='',cls='')=>`<section class="panel ${cls}"><div class="sectionhead"><h2>${title}</h2>${extra}</div>${body}</section>`;const fold=(key,title,body,extra='',cls='',summary='')=>{const open=openKeys.has(key);return `<section class="panel fold ${cls} ${open?'open':''}" id="fold-${key}"><div class="sectionhead"><h2><button type="button" class="foldhead" aria-expanded="${open}" aria-controls="foldbody-${key}" ${act('fold',key)}><span class="chev" aria-hidden="true">▾</span>${title}${summary?`<span class="foldsum">${summary}</span>`:''}</button></h2>${extra}</div><div class="foldbody" id="foldbody-${key}">${body}</div></section>`};const emptyMsg=s=>`<div class="empty">${s}</div>`;const format=k=>{const d=parse(k);return `${d.getMonth()+1}월 ${d.getDate()}일 · ${'일월화수목금토'[d.getDay()]}요일`};const getSticker=id=>STICKERS.find(s=>s.id===id);const img=(s,w=48)=>`<img src="${s.src}" alt="${esc(s.name)}" width="${w}" height="${w}">`;const colorSafe=c=>COLORS.includes(c)?c:COLORS[0];function setTheme(){const m=parse(sel).getMonth();let i=db.theme==='season'?[0,3,2,1,1,3,2,3,1,4,0,1][m]:Number(db.theme);let t=THEMES[i]||THEMES[0];['--accent','--soft','--bg'].forEach((x,j)=>document.documentElement.style.setProperty(x,t[j+1]))}
 function calendar(y,m,mini=false){let offset=new Date(y,m,1).getDay(),n=numDays(y,m),cells='';for(let i=0;i<Math.ceil((offset+n)/7)*7;i++){let dayNo=i-offset+1;if(dayNo<1||dayNo>n){cells+='<div class="day blank"></div>';continue}let k=`${y}-${pad(m+1)}-${pad(dayNo)}`,d=day(k),h=HOLIDAYS[k],cls=(i%7===0||h?'sun ':i%7===6?'sat ':'')+(k===sel?'selected ':'')+(k===today?'current ':'');cells+=`<button type="button" ${act(mini?'miniDate':'dateopen',k)} class="day ${cls}" aria-label="${k}${h?' '+h:''}"${mini?'':' aria-haspopup="dialog"'}><span class="num">${dayNo}</span>${mini?'':`${h?`<span class="holidayname">${h}</span>`:''}${d.events.slice(0,2).map(e=>`<span class="event" style="--event:${colorSafe(e.color)}">${esc(e.title)}</span>`).join('')}${d.events.length>2?`<span class="muted eventmore">+${d.events.length-2}</span>`:''}<span class="dayicons">${d.stickers.slice(0,3).map(s=>img(getSticker(s.type),20)).join('')}${d.memo||d.journal||d.line||d.memory||d.gratitude?' <span>✎</span>':''}${d.tasks.length?' <span>✓</span>':''}</span>`}</button>`}return `<div class="weekdays">${['SUN','MON','TUE','WED','THU','FRI','SAT'].map(s=>`<div>${mini?s[0]:s}</div>`).join('')}</div><div class="cal">${cells}</div>`}
 function toolbar(withViews=true){let d=parse(sel),y=d.getFullYear(),m=d.getMonth();return `<div class="toolbar${jumpOpen?' jump-open':''}"><div class="row"><div class="monthtitle"><b>${view==='year'?y:pad(m+1)}</b><span>${view==='year'?'YEAR':`${y} · ${MONTHS[m].toUpperCase()}`}</span></div><div class="navbtns">${button('‹','move',-1,'icon')}${button('›','move',1,'icon')}</div>${button('날짜 이동','jumpToggle','','quiet jumpToggle')}</div>${withViews?`<div class="tabs">${[['year','연간'],['month','월간'],['week','주간'],['day','일간']].map(([v,n])=>button(n,'view',v,view===v?'active':'')).join('')}</div>`:''}<div class="datejump"><input id="yearJump" type="number" min="1900" max="2199" value="${y}" aria-label="연도"><select id="monthJump" aria-label="월">${MONTHS.map((_,i)=>`<option value="${i+1}" ${i===m?'selected':''}>${i+1}월</option>`).join('')}</select>${button('이동','jump')}</div></div>`}
 function events(k=sel){let d=day(k);return d.events.length?d.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>`<div class="record"><span class="dot" style="background:${colorSafe(e.color)}"></span><div class="fill"><strong>${esc(e.title)}</strong><div class="muted">${esc(e.time||'종일')}</div></div>${button('수정','editEvent',e.id)}${button('삭제','delEvent',e.id,'quiet')}</div>`).join(''):emptyMsg('아직 일정이 없어요. ‘운동’, ‘약속’, ‘공부’처럼 가볍게 적어 보세요.')}
@@ -309,7 +584,7 @@ function datePicker(){return `<div class="row noprint">${button('‹','dateOffse
 function diary(){const d=day();return `<div class="layout"><div class="stack">${section('나의 다이어리',datePicker()+`<h3 style="margin-top:16px">${format(sel)}</h3>${moods()}<label for="g-field">오늘의 감사 한 줄</label><div class="gfield">${gratitudeField()}</div>${note('line','하루 한 줄','오늘을 한 문장으로')}`,'','diarytop')}${fold('journalnotes','일기와 메모',note('journal','일기','자유롭게 하루를 기록하세요.',8)+note('memory','기억하고 싶은 일','잊고 싶지 않은 순간')+note('memo','자유 메모','무엇이든'),'','journal',[d.journal&&'일기',d.memory&&'기억',d.memo&&'메모'].filter(Boolean).join(' · '))}${fold('diarysticker','날짜 스티커',placed(),button('꾸미기','page','decorate'),'',d.stickers.length?d.stickers.length+'개':'')}</div><div class="stack">${gratitudeMonth()}${section('기록 다시 보기',Object.entries(db.days).filter(([,d])=>d.journal||d.line||d.memory||d.memo||d.gratitude||d.mood).sort(([a],[b])=>b.localeCompare(a)).map(([k,d])=>`<div class="record"><div class="fill"><strong>${k}</strong><div class="muted">${esc((d.gratitude||d.line||d.journal||d.memo||d.memory||d.mood).slice(0,65))}</div></div>${button('보기','date',k)}</div>`).join('')||emptyMsg('작성한 기록이 여기에 모입니다.'))}</div></div>`}
 function decorate(){let items=STICKERS.filter(s=>stickerGroup==='전체'||s.group===stickerGroup);return `<div class="layout decorate-layout"><div class="stack">${section('스티커 보관함',`<div class="tabs" style="margin-bottom:12px">${['전체','정령','공주 초상','슈가·루카','감정','장식'].map(s=>button(s,'stickerGroup',s,stickerGroup===s?'active':'')).join('')}</div><div class="stickers">${items.map(s=>`<button class="sticker" ${act('addSticker',s.id)}>${img(s)}<small>${esc(s.name)}</small></button>`).join('')}</div><p class="smallnote">캐릭터는 첨부 시트 및 월별 그림에서 추출한 이미지입니다. 장식은 SVG 그래픽입니다.</p>`)}${section('테마 색상',themeControls())}</div><div class="stack">${section('꾸밀 날짜',datePicker()+`<h3 style="margin-top:16px">${format(sel)}</h3>${placed()}<p class="smallnote">스티커를 누르면 선택 날짜에 붙어요. 크기와 순서를 바꿀 수 있어요.</p>`,'','decorate-date')}</div></div>`}
 function themeControls(){return `<div class="themechoices">${button('계절 자동','theme','season',db.theme==='season'?'active':'')}${THEMES.map((t,i)=>`<button ${act('theme',i)} style="--chip:${t[1]}" class="${db.theme===String(i)?'active':''}">${t[0]}</button>`).join('')}</div>`}
-function settings(){return `<div class="stack settings">${section('나만의 테마',themeControls())}${section('기록 저장과 백업',`<p>연간 목표, 연간 일정, 주간 목표, 일정, 할 일, 습관, 일기와 스티커는 이 브라우저의 로컬 저장소에 자동 저장됩니다. 회원가입이나 외부 서버 전송은 없습니다.</p><p class="muted">브라우저 데이터 삭제, 시크릿 모드 종료, 주소 변경, 기기 변경 등으로 기록을 잃을 수 있습니다. 백업 파일을 정기적으로 저장해 두세요. 복원은 현재 데이터를 덮어씁니다.</p><div class="actions" style="margin-top:12px">${button('백업 저장','backup','','primary')}${button('백업 불러오기','restore')}${button('모든 기록 초기화','reset','','danger')}</div>`)}${section('사용 안내',`<p>달력에서 날짜를 누르면 그 날의 일정·할 일·감사 한 줄·스티커가 팝업으로 열려요. 그 자리에서 바로 적고 붙인 다음 닫으면 돼요.</p><p>상단 보기 탭에서 연간·월간·주간·일간을 바꿀 수 있어요. 연간 화면에는 연간 목표와 연간 일정, 주간 화면에는 그 주의 목표를 적어 둘 수 있어요.</p><p>오늘의 감사 한 줄을 남기면 슈가공주가 그 달의 그림과 함께 짧은 응원을 건네요. 다이어리 메뉴에서 이달의 감사를 모아 볼 수 있어요.</p><p>할 일과 습관은 각자 메뉴에서 관리하고, 스티커는 꾸미기에서 골라 날짜에 붙이면 돼요. 테마도 나만의 테마에서 바꿀 수 있어요.</p><p class="muted">기록은 회원가입 없이 이 브라우저에 자동 저장돼요. 기기를 바꾸거나 브라우저를 정리하기 전에는 위의 백업 저장으로 파일을 한 번 내려받아 두세요.</p><p>2026~2027년 공휴일을 반영합니다. 그 밖의 연도는 날짜만 계산하고 공휴일은 표시하지 않습니다.</p><p>인쇄는 플래너 화면에서 브라우저 인쇄 기능(Ctrl+P 또는 ⌘+P)을 사용하세요.</p><p><a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2026" target="_blank" rel="noopener">2026년</a> · <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027" target="_blank" rel="noopener">2027년</a> 달력자료 (한국천문연구원)</p>`,button('사용법 보기','guide')+button('플래너 인쇄','print'))}</div>`}
+function settings(){return `<div class="stack settings">${typeof syncCard==='function'?syncCard():''}${section('나만의 테마',themeControls())}${section('기록 저장과 백업',`<p>연간 목표, 연간 일정, 주간 목표, 일정, 할 일, 습관, 일기와 스티커는 이 브라우저의 로컬 저장소에 자동 저장됩니다. 회원가입은 없고, 위의 폰 ↔ PC 자동 연동을 연결한 경우에만 기록이 클라우드(Firebase)에도 함께 저장됩니다.</p><p class="muted">브라우저 데이터 삭제, 시크릿 모드 종료, 주소 변경, 기기 변경 등으로 기록을 잃을 수 있습니다. 백업 파일을 정기적으로 저장해 두세요. 복원은 현재 데이터를 덮어씁니다.</p><div class="actions" style="margin-top:12px">${button('백업 저장','backup','','primary')}${button('백업 불러오기','restore')}${button('모든 기록 초기화','reset','','danger')}</div>`)}${section('사용 안내',`<p>달력에서 날짜를 누르면 그 날의 일정·할 일·감사 한 줄·스티커가 팝업으로 열려요. 그 자리에서 바로 적고 붙인 다음 닫으면 돼요.</p><p>상단 보기 탭에서 연간·월간·주간·일간을 바꿀 수 있어요. 연간 화면에는 연간 목표와 연간 일정, 주간 화면에는 그 주의 목표를 적어 둘 수 있어요.</p><p>오늘의 감사 한 줄을 남기면 슈가공주가 그 달의 그림과 함께 짧은 응원을 건네요. 다이어리 메뉴에서 이달의 감사를 모아 볼 수 있어요.</p><p>할 일과 습관은 각자 메뉴에서 관리하고, 스티커는 꾸미기에서 골라 날짜에 붙이면 돼요. 테마도 나만의 테마에서 바꿀 수 있어요.</p><p class="muted">기록은 회원가입 없이 이 브라우저에 자동 저장돼요. 기기를 바꾸거나 브라우저를 정리하기 전에는 위의 백업 저장으로 파일을 한 번 내려받아 두세요.</p><p>2026~2027년 공휴일을 반영합니다. 그 밖의 연도는 날짜만 계산하고 공휴일은 표시하지 않습니다.</p><p>인쇄는 플래너 화면에서 브라우저 인쇄 기능(Ctrl+P 또는 ⌘+P)을 사용하세요.</p><p><a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2026" target="_blank" rel="noopener">2026년</a> · <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027" target="_blank" rel="noopener">2027년</a> 달력자료 (한국천문연구원)</p>`,button('사용법 보기','guide')+button('플래너 인쇄','print'))}</div>`}
 function render(){if(!pages.some(p=>p[0]===page))page='planner';setTheme();$('#nav').innerHTML=pages.map(([p,i,n])=>button(`<span>${i}</span> ${n}`,'page',p,page===p?'active':'')).join('');let meta={planner:['오늘의 플래너','일정과 마음을 한 장씩 기록하는 나만의 다이어리.'],tasks:['해야 할 일','하루의 작은 계획을 하나씩.'],habits:['나의 작은 습관','나에게 맞는 리듬을 기록해 보세요.'],diary:['오늘의 다이어리','하루의 기억과 마음을 보관하는 곳.'],decorate:['스티커 꾸미기','나만의 날짜에 슈가 스티커를 붙여 보세요.'],settings:['설정','테마와 소중한 기록을 관리하세요.']}[page]||['오늘의 플래너','일정과 마음을 한 장씩 기록하는 나만의 다이어리.'];$('#heading').textContent=meta[0];$('#subheading').textContent=meta[1];app.innerHTML=assetHTML(({planner,habits,diary,decorate,settings,tasks:()=>section('전체 할 일',datePicker()+`<div class="tabs" style="margin:12px 0">${[['all','전체'],['open','미완료'],['done','완료']].map(([v,n])=>button(n,'filter',v,filter===v?'active':'')).join('')}</div>${progress(Object.values(db.days).flatMap(d=>d.tasks))}${tasks(true)}`,button('+ 선택 날짜에 추가','addTask','','primary'))}[page])());if(loadError)$('#status').textContent='저장소 읽기 오류 · 설정 확인';document.querySelectorAll('.gtext').forEach(t=>{t.style.height='auto';t.style.height=Math.max(48,t.scrollHeight)+'px'})}
 function modal(title,fields,cb){$('#dialogTitle').textContent=title;$('#fields').innerHTML=assetHTML(fields);modalCallback=cb;$('#modal').showModal()}
 /* ---- v4: 날짜 팝업(데이 시트) ---- */

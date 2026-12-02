@@ -102,3 +102,12 @@ Update only `sheeny6-cmyk/magic-sugar-game/sugar-works/`. Report the exact commi
 - **YouTube block moved first** in `#panel-toon` (`data-set="yt"` now carries `id="youtube"`), Insta feed second. Tally reads `24 PIECES / SHORTS 8 · INSTA 16`; the filter chips are `전체 24 · 유튜브 숏츠 8 · 인스타툰·릴스 16` in the same order as the blocks.
 - **Routing**: the tab script keeps the raw hash (`rawHash()`) and passes it to `tvHook()` after every `go()`. `#youtube`/`#shorts` → `window.SugarTV.focusYt()` (activate the `yt` filter, then scroll `#youtube` to just below `#tabbar`), `#toon` → `window.SugarTV.set("all")` so the plain tab still opens the full 24. A direct `?…#youtube` load does the same from the TOON script's own `load` hook (30 ms after the tab script's scroll).
 - Checked at 390×844 (local then live `?v=20261123d`) and 1280×900: card → `#youtube` + `yt` pressed + section at `top 57` under a 55 px tab bar; direct `#youtube` identical; `#toon` resets to 전체; block order yt→insta; no console errors, no page errors, no HTTP ≥400, no broken images, no horizontal overflow.
+
+## Quick Links 허브 · 티스토리 유입 개편 (2026-12-02)
+- 인포크링크(`sugarping`)·유튜브 링크 허브를 대신하는 **`#quicklinks` 링크 허브**를 인트로·탭 바 바로 아래(포스터 위)에 넣었습니다. 첫 화면에서 7개 카드가 모두 보입니다 (390×844: 허브 450–823, 1280×900: 468–763).
+  - ① 2027 무료 웹플래너(강조 카드, `planner/assets/icons/icon-192.png`) ② 발레노트(`assets/ballet-note-icon.webp`) ③ 2027 슈가공주 달력(`assets/toons/calendar/01.webp`) ④ 네이버 OGQ(`assets/ogq/ogq-cover.webp`) ⑤ 유튜브(`assets/yt/channel-avatar.webp`) ⑥ 브런치 ⑦ 티스토리.
+  - 브런치·티스토리는 전용 이미지가 없어 같은 크기의 라일락 모노그램 타일(`b` / `에`)로 통일했습니다.
+- **티스토리로만 이어지는 링크**: 플래너·발레노트 카드는 앱/플레이스토어/웹앱 직행 버튼 없이 티스토리 글 하나로만 연결됩니다. 달력은 `https://etitude.tistory.com/213`(짧은 주소로 통일), OGQ는 `https://naver.me/5Z1FxGzR`, 유튜브 `@sugar.ballet`, 브런치 `@sheeny6`, 티스토리 홈.
+- **WORKS**: `플래너 by 슈가발레` 카드를 01번으로 추가(커버 `planner/assets/icons/og-cover.jpg`, 아이콘 `icon-192.png`, `type:"webapp"` → `앱` 필터) → 6장·`전체 06`. 발레노트 카드의 `Google Play`/`웹앱 열기` 버튼을 없애고 카드 전체가 티스토리 출시 후기 글로 가게 했습니다. 달력 카드는 사이트 내 뷰어(`▷ 2027 달력 12장 보기`)를 유지합니다.
+- 포스터는 `min(430px)`(모바일 300px)로 줄여 허브가 첫 화면에 들어오게 했고, 389px 이하·짧은 화면(높이 819px 이하)에서는 인트로의 마이크로 라벨과 `01 / THE KINGDOM` 줄을 숨겨 360×780에서도 7개 카드가 다 보입니다.
+- 라이브 `https://sugar-works.github.io/` 빌드 `built` 확인, 390×844·1280×900·360×780·768·1024·1366·1440·1920에서 가로 오버플로 없음, 콘솔 오류·HTTP ≥400 없음, 7개 링크 목적지 200 확인(티스토리 3건은 글 제목까지 확인).

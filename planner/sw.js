@@ -1,7 +1,7 @@
 /* sugarballet · DAILY PLANNER service worker
    network-first: the network always wins so updates land immediately,
    the cache only keeps the app usable when offline. */
-const CACHE = 'sugarplanner-v1';
+const CACHE = 'sugarplanner-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

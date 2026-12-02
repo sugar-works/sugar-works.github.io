@@ -481,9 +481,11 @@ function create(){
   });
 }
 
+var nowTry=0;
 function now(){
   if(!connected())return;
-  if(busy){say('지금 맞추는 중이에요...','');return}
+  if(busy){if(nowTry<4){nowTry++;say('서버와 맞추는 중...','');setTimeout(now,1200);return}nowTry=0;say('잠시 뒤 자동으로 다시 맞춰져요.','');return}
+  nowTry=0;
   say('서버와 맞추는 중...','');
   pull().then(function(r){
     if(r.applied){say('다른 기기의 최신 기록을 받았어요.','ok');return}

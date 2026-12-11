@@ -111,3 +111,18 @@ Update only `sheeny6-cmyk/magic-sugar-game/sugar-works/`. Report the exact commi
 - **WORKS**: `플래너 by 슈가발레` 카드를 01번으로 추가(커버 `planner/assets/icons/og-cover.jpg`, 아이콘 `icon-192.png`, `type:"webapp"` → `앱` 필터) → 6장·`전체 06`. 발레노트 카드의 `Google Play`/`웹앱 열기` 버튼을 없애고 카드 전체가 티스토리 출시 후기 글로 가게 했습니다. 달력 카드는 사이트 내 뷰어(`▷ 2027 달력 12장 보기`)를 유지합니다.
 - 포스터는 `min(430px)`(모바일 300px)로 줄여 허브가 첫 화면에 들어오게 했고, 389px 이하·짧은 화면(높이 819px 이하)에서는 인트로의 마이크로 라벨과 `01 / THE KINGDOM` 줄을 숨겨 360×780에서도 7개 카드가 다 보입니다.
 - 라이브 `https://sugar-works.github.io/` 빌드 `built` 확인, 390×844·1280×900·360×780·768·1024·1366·1440·1920에서 가로 오버플로 없음, 콘솔 오류·HTTP ≥400 없음, 7개 링크 목적지 200 확인(티스토리 3건은 글 제목까지 확인).
+
+## 게임 습작 5종 복원 (2026-12-11)
+- 사용자가 포트폴리오 WORKS에 그동안 만든 플레이 가능한 게임을 **습작**으로 다시 올려 달라고 요청해, `games/` 아래로 복사·정리하고 새 필터 `습작`(`data-filter="study"`)을 추가했습니다. 2026-11-23에 뺐던 게임 카드가 이번에는 '완성작'이 아니라 **습작** 라벨(`kind: "게임 습작 · …"`)로 돌아옵니다.
+- 카드 번호와 URL (`works` 배열 07–11, 모두 `https://sugar-works.github.io/games/…`):
+  1. `07` 「슈가의 발레왕국」 → `games/town/` (커버 `games/covers/cover-town.webp`)
+  2. `08` 「취발러 슈가를 키워줘」 → `games/sugatama/` (`cover-sugatama.webp`)
+  3. `09` 「슈가 발레 카페」 → `games/cafe/` (`cover-cafe.webp`)
+  4. `10` 「마법 슈가 · 발레 리듬 톡톡」 → `games/ballet-rhythm/` (`cover-rhythm.webp`)
+  5. `11` 「오늘의 소원 카드」 → `games/wish-card/` (`cover-wish.webp`)
+  - `workCount`·`workCountAll`은 `11`, 필터는 `전체 11 · 앱 · 인스타툰 · 굿즈 · 영상 · 습작`.
+- 원본은 `sheeny6-cmyk/magic-sugar-game` 커밋 `0a641cf`의 `town/`·`tama/`·`cafe/`·`talisman/`·루트 `index.html`입니다. 폴더 이름은 원본 안에서 서로를 가리키는 상대경로(`../cafe/…`, `../town/…`, `../kingdom/assets/…`)를 그대로 살리려고 `town`·`cafe`만 원래 이름을 유지했습니다.
+- `town/` 은 정령 아바타·공주 포즈를 `../kingdom/assets/`에서 읽기 때문에 `games/kingdom/assets/`에 **이미지 자산만** 복사했습니다(중단된 kingdom 게임 페이지 `index.html`·`game.js`·`style.css`는 넣지 않음).
+- 복사하면서 뺀 것: `tools/`(검증 스크립트), 게임별 `README.md`·개발 메모, `town/privacy.html`(옛 주소 링크 포함). `og:image` 3건은 `sugar-works.github.io/games/…`로 바꿔 `sheeny6-cmyk` 주소가 게임 페이지에 남지 않게 했습니다.
+- 커버 5장은 원본 아트만으로 새로 조립했습니다(`games/covers/`, 1200×760 webp): 마을은 `palace-court.webp`, 카페는 `bg-entrance.webp` 크롭, 나머지 셋은 게임 안 캐릭터 PNG/내장 스프라이트를 배경 위에 배치. 모바일 2열(세로 크롭)과 데스크톱 4열(가로) 모두에서 주인공이 잘리지 않게 중앙 600px 안에 배치했습니다.
+- 검증(로컬 `python3 -m http.server`): `games/` 아래 HTML 15개 × 390×844·1280×900 = 30회 로드에서 콘솔 오류 0 · HTTP ≥400 0 · 깨진 이미지 0 · 가로 오버플로 0. 사이트 첫 화면에서 `습작` 필터 클릭 → 5장만 표시, 카드 5장 각각 클릭해 `games/…` 새 창 진입과 제목 확인.

@@ -519,8 +519,8 @@ body.vw-lock{overflow:hidden}
 <div class="hero-visual"><img src="assets/hero-kingdom-spirits.webp" alt="라일락 튀튀를 입고 점프하는 슈가와 그 주위를 함께 춤추는 발레왕국의 다섯 정령" width="1122" height="1402" fetchpriority="high"><span class="visual-top">WELCOME TO MY LITTLE WORLD</span>
 <span class="visual-bottom">SUGAR BALLET KINGDOM · 2026</span></div></section>
 <div class="band"><span>BALLET</span><b>✦</b><span>ILLUSTRATION</span><b>✦</b><span>STORY</span><b>✦</b><span>VIDEO</span><b>✦</b><span>INTERACTIVE</span></div>
-<section class="section" id="works" aria-labelledby="workTitle"><div class="section-head"><div><p class="kicker">01 / CREATIVE ARCHIVE</p><h2 id="workTitle">Selected <em>Works</em></h2><p class="section-intro">슈가의 창작 프로젝트를 분야별로 모았습니다. 여러 OGQ 스티커 작품은 별도의 컬렉션에서 소개합니다.</p></div><div class="count" id="workCount" aria-label="프로젝트 6개">06</div></div>
-<div class="filters" role="group" aria-label="작품 분야 필터"><button type="button" data-filter="all" aria-pressed="true">전체 <span id="workCountAll">06</span></button><button type="button" data-filter="app" aria-pressed="false">앱</button><button type="button" data-filter="toon" aria-pressed="false">인스타툰</button><button type="button" data-filter="goods" aria-pressed="false">굿즈</button><button type="button" data-filter="video" aria-pressed="false">영상</button></div><div class="grid" id="workGrid" aria-live="polite"></div>
+<section class="section" id="works" aria-labelledby="workTitle"><div class="section-head"><div><p class="kicker">01 / CREATIVE ARCHIVE</p><h2 id="workTitle">Selected <em>Works</em></h2><p class="section-intro">슈가의 창작 프로젝트를 분야별로 모았습니다. 여러 OGQ 스티커 작품은 별도의 컬렉션에서 소개합니다. 직접 만들어 본 게임 습작은 <b>습작</b> 필터에 모아 두었습니다.</p></div><div class="count" id="workCount" aria-label="프로젝트 6개">06</div></div>
+<div class="filters" role="group" aria-label="작품 분야 필터"><button type="button" data-filter="all" aria-pressed="true">전체 <span id="workCountAll">06</span></button><button type="button" data-filter="app" aria-pressed="false">앱</button><button type="button" data-filter="toon" aria-pressed="false">인스타툰</button><button type="button" data-filter="goods" aria-pressed="false">굿즈</button><button type="button" data-filter="video" aria-pressed="false">영상</button><button type="button" data-filter="study" aria-pressed="false">습작</button></div><div class="grid" id="workGrid" aria-live="polite"></div>
 </section>
 </div>
 <div class="tab-panel" id="panel-toon" data-panel="toon" role="region" aria-labelledby="toonTitle">
@@ -664,12 +664,17 @@ var works=[
 {title:"발레 인스타툰",kind:"인스타툰",type:"toon",desc:"이미지 컷과 릴스로 만든 발레 인스타툰. 사이트 안에서 바로 감상·재생.",cover:"BALLET DIARY",img:"assets/toon-cover-collage.webp",cta:"▷ 인스타그램 피드 보기",action:"toon"},
 {title:"발레툰 숏츠",kind:"영상",type:"video",desc:"발레의 유쾌한 순간을 짧은 숏폼으로 풀어낸 발레툰 숏츠. TOON & VIDEO 탭에서 8편을 한 번에 봅니다.",cover:"MOTION & MOMENTS",img:"assets/yt-shorts-collage.webp",pos:"top",cta:"▷ 유튜브 숏츠 보기",url:"#youtube",jump:" — 유튜브 숏츠 섹션 바로 보기"},
 {title:"발레왕국 달력",kind:"굿즈",type:"calendar",desc:"2027년 슈가공주 달력 12장. 1월부터 12월까지 사이트 안에서 넘겨 봅니다.",cover:"BALLET CALENDAR",img:"assets/toons/calendar/01.webp",pos:"top",cta:"▷ 2027 달력 12장 보기",viewer:"calendar"},
-{title:"네이버 OGQ 스티커 컬렉션",kind:"OGQ 스티커 시리즈",type:"sticker",desc:"슈가의 OGQ 스티커 3시리즈. 실제 판매 작품 이미지로 보고 작품 페이지에서 이어집니다.",cover:"OGQ STICKER COLLECTION",img:"assets/ogq/ogq-cover.webp",cta:"▷ OGQ 컬렉션 보기",url:"#ogq"}
+{title:"네이버 OGQ 스티커 컬렉션",kind:"OGQ 스티커 시리즈",type:"sticker",desc:"슈가의 OGQ 스티커 3시리즈. 실제 판매 작품 이미지로 보고 작품 페이지에서 이어집니다.",cover:"OGQ STICKER COLLECTION",img:"assets/ogq/ogq-cover.webp",cta:"▷ OGQ 컬렉션 보기",url:"#ogq"},
+{title:"슈가의 발레왕국",kind:"게임 습작 · 마을",type:"study",desc:"슈가 공주가 사는 발레왕국 마을. 연습실에서 수업을 풀어 코인을 모으고, 드레스룸·극장·분식집을 오가며 왕국을 키웁니다.",cover:"BALLET KINGDOM",img:"games/covers/cover-town.webp",cta:"▷ 바로 플레이하기",url:"games/town/",aria:" — 게임 습작 새 창에서 플레이"},
+{title:"취발러 슈가를 키워줘",kind:"게임 습작 · 키우기",type:"study",desc:"취발러 슈가의 하루를 함께 보내는 다마고치. 밥 먹이고 연습시키고 쓰다듬는 방식에 따라 성격이 다른 슈가로 자랍니다.",cover:"SUGAR TAMAGOTCHI",img:"games/covers/cover-sugatama.webp",cta:"▷ 바로 플레이하기",url:"games/sugatama/",aria:" — 게임 습작 새 창에서 플레이"},
+{title:"슈가 발레 카페",kind:"게임 습작 · 카페",type:"study",desc:"75초 동안 발레리나 손님 주문을 받아 라떼를 만드는 카페 미니게임. 재료를 담고 컵을 문질러 섞어 서빙하면 손님마다 반응 카드가 뜹니다.",cover:"SUGAR BALLET CAFE",img:"games/covers/cover-cafe.webp",cta:"▷ 바로 플레이하기",url:"games/cafe/",aria:" — 게임 습작 새 창에서 플레이"},
+{title:"마법 슈가 · 발레 리듬 톡톡",kind:"게임 습작 · 리듬",type:"study",desc:"달빛 아래로 떨어지는 별빛을 박자에 맞춰 받아치는 3/4 박자 리듬 게임. 두 막으로 이루어진 첫 번째 습작입니다.",cover:"BALLET RHYTHM TAP",img:"games/covers/cover-rhythm.webp",cta:"▷ 바로 플레이하기",url:"games/ballet-rhythm/",aria:" — 게임 습작 새 창에서 플레이"},
+{title:"오늘의 소원 카드",kind:"게임 습작 · 카드",type:"study",desc:"일곱 장의 소원 카드 중 세 장을 골라 오늘의 카드를 뽑습니다. 발레 동작 이름에 소원을 담아 하루 세 번까지 무료로 뽑아 볼 수 있어요.",cover:"WISH CARD",img:"games/covers/cover-wish.webp",cta:"▷ 바로 플레이하기",url:"games/wish-card/",aria:" — 게임 습작 새 창에서 플레이"}
 ];
 var wc=document.getElementById("workCount"),wca=document.getElementById("workCountAll"),wcLabel=String(works.length).padStart(2,"0");
 if(wc){wc.textContent=wcLabel;wc.setAttribute("aria-label","프로젝트 "+works.length+"개")}
 if(wca)wca.textContent=wcLabel;
-var types={app:"app",webapp:"app",toon:"toon",editorial:"goods",calendar:"goods",sticker:"goods",video:"video"};
+var types={app:"app",webapp:"app",toon:"toon",editorial:"goods",calendar:"goods",sticker:"goods",video:"video",study:"study"};
 var grid=document.getElementById("workGrid");
 works.forEach(function(w,i){
 var viewer=w.viewer||null;
@@ -678,7 +683,7 @@ var card=document.createElement(links?"article":(viewer||w.action==="toon"?"butt
 if(links){card.setAttribute("aria-label",w.title)}
 else if(viewer){card.type="button";card.dataset.viewer=viewer;card.setAttribute("aria-haspopup","dialog");card.setAttribute("aria-label",w.title+" — 사이트 내 뷰어 열기");}
 else if(w.action==="toon"){card.type="button";card.dataset.openToon="";card.setAttribute("aria-haspopup","dialog");card.setAttribute("aria-label",w.title+" — 사이트 내 뷰어 열기");}
-else{var href=w.url||"#works";card.href=href;if(href.charAt(0)!=="#"){card.target="_blank";card.rel="noopener noreferrer";}card.setAttribute("aria-label",w.title+(href.charAt(0)==="#"?(w.jump||" 컬렉션으로 이동"):" — 티스토리 글 새 창에서 열기"));}
+else{var href=w.url||"#works";card.href=href;if(href.charAt(0)!=="#"){card.target="_blank";card.rel="noopener noreferrer";}card.setAttribute("aria-label",w.title+(href.charAt(0)==="#"?(w.jump||" 컬렉션으로 이동"):(w.aria||" — 티스토리 글 새 창에서 열기")));}
 var cover=document.createElement("div");cover.className="cover "+w.type;
 if(w.img){cover.className+=" has-img"+(w.pos?" pos-"+w.pos:"");var imt=document.createElement("img");imt.src=w.img;imt.loading="lazy";imt.alt="";cover.appendChild(imt);}
 if(w.icon){var ic=document.createElement("span");ic.className="cover-icon";var ici=document.createElement("img");ici.src=w.icon;ici.alt="";ici.width=50;ici.height=50;ici.loading="lazy";ic.appendChild(ici);cover.appendChild(ic);}

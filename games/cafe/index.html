@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#8B6BAE" />
+<meta name="description" content="슈가가 운영하는 발레 카페에서 75초 동안 손님 주문을 받아 라떼를 만들고, 컵을 쓱쓱 문질러 섞어 서빙하는 미니게임" />
+<meta property="og:title" content="☕ 슈가 발레 카페" />
+<meta property="og:description" content="발레리나 손님들의 주문을 재료를 톡톡 눌러 만들고, 컵을 쓱쓱 섞어 서빙! 콤보를 이어 오늘의 매출을 올려 보세요." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://sugar-works.github.io/games/cafe/assets/bg-entrance.webp" />
+<title>☕ 슈가 발레 카페</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="style.css?v=20261121f" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 시작 화면 ================= -->
+  <section class="screen on" id="s-start">
+    <img class="bg" src="assets/bg-entrance.webp" alt="슈가 발레 카페 입구" />
+    <div class="bg-veil"></div>
+
+    <div class="start-top">
+      <span class="tag">SUGAR&nbsp; BALLET&nbsp; CAFÉ</span>
+      <h1>슈가<br /><em>발레 카페</em></h1>
+      <p class="lead">75초 동안 마법 라떼를 만들어요.<br />게임 매출 200원마다 마을 지갑에 1코인!</p>
+    </div>
+
+    <div class="start-bottom">
+      <ul class="howto">
+        <li><b>1</b><span>손님의 주문과 레시피를 확인하고</span></li>
+        <li><b>2</b><span>재료를 순서 상관없이 톡톡 담고</span></li>
+        <li><b>3</b><span>컵을 손가락으로 쓱쓱 문질러 섞은 뒤 서빙!</span></li>
+      </ul>
+      <button class="start-btn" id="startBtn">☕ 카페 영업 시작</button>
+      <div class="start-foot">
+        <a class="mini town-link" href="../town/potions/">정령 포션 주문</a>
+        <a class="mini town-link" href="../town/?v=20261121m">왕국으로</a>
+        <button class="mini" id="muteStart" aria-label="소리 켜기/끄기">🔊 소리 켜짐</button>
+        <span class="best" id="bestStart">최고 매출 —</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 플레이 화면 ================= -->
+  <section class="screen" id="s-play">
+    <header class="hud">
+      <div class="hud-time">
+        <span class="clock" id="clock">75</span>
+        <div class="bar"><i id="timeBar"></i></div>
+      </div>
+      <div class="combo-chip" id="comboChip"><b>×2</b> COMBO</div>
+      <div class="hud-money" id="money" aria-label="이번 영업에서 번 코인">🪙 +0</div>
+      <button class="icon" id="mutePlay" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="close-shift" id="closeShift" aria-label="지금 영업 마감하기">마감</button>
+    </header>
+
+    <div class="stage">
+      <img class="bg" src="assets/bg-play.webp" alt="슈가 발레 카페 카운터" />
+      <div class="bg-veil play"></div>
+
+      <div class="queue" id="queue"></div>
+
+      <div class="order" id="order">
+        <span class="guest-badge" id="guestBadge">🎁 깜짝 손님</span>
+        <div class="thumb" id="orderThumb"></div>
+        <div class="order-body">
+          <div class="who"><b id="cusName">발레 3년차 지수</b><span id="cusDrink">아이스 아메리카노</span></div>
+          <p class="line" id="cusLine">선생님 눈치 보느라 기 빨렸어요… 아이스 아메리카노 급해요!</p>
+          <div class="recipe" id="recipe"></div>
+        </div>
+        <div class="patience"><i id="patienceBar"></i></div>
+      </div>
+
+      <div class="work">
+        <span class="wm">SUGAR</span>
+        <div class="cup-area" id="cupArea">
+          <div class="cup is-empty" id="cup">
+            <div class="cup-glass" id="cupGlass">
+              <div class="layers" id="layers"></div>
+              <div class="fizz" aria-hidden="true"><b></b><b></b><b></b></div>
+              <div class="swirl" aria-hidden="true"><i></i><i></i></div>
+              <div class="shine"></div>
+              <div class="sparkle" aria-hidden="true">✦</div>
+            </div>
+            <div class="cup-plate"></div>
+            <div class="cup-tag" id="cupTag">재료를 톡톡 담아 주세요</div>
+            <div class="stir-hand" aria-hidden="true">👆</div>
+          </div>
+          <div class="stir" id="stir">
+            <div class="stir-track"><i id="stirFill"></i></div>
+            <span class="stir-txt" id="stirTxt">재료를 담으면 섞을 수 있어요</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="floaters" id="floaters"></div>
+      <div class="combo-pop" id="comboPop"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- 서빙 반응 카드: 무대 밖(화면 기준)에 두어 작은 화면에서도 잘리지 않게 함 -->
+    <div class="serve-flash" id="serveFlash">
+      <div class="serve-card" id="serveCard" role="button" tabindex="0" aria-label="탭하면 다음 손님으로">
+        <div class="serve-tag" id="serveTag">성공 ✨</div>
+        <div class="serve-pic" id="servePic"></div>
+        <div class="serve-drink" id="serveDrinkName">턴아웃 라떼</div>
+        <div class="serve-who" id="serveWho">발레 3년차 지수</div>
+        <p class="serve-line" id="serveLine">“어?! 갑자기 다리가 180도로 쫙 벌어졌어요!! 🦵✨”</p>
+        <div class="serve-bonus" id="serveBonus"></div>
+        <div class="serve-skip">탭하면 다음 손님 →</div>
+      </div>
+      <img class="serve-actor" id="actor" src="assets/serve-sq.webp" alt="슈가" />
+    </div>
+
+    <div class="tray" id="tray"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="clearBtn">비우기</button>
+      <button class="btn primary" id="serveBtn">서빙하기</button>
+    </div>
+  </section>
+
+  <!-- ================= 결과 화면 ================= -->
+  <section class="screen" id="s-end">
+    <img class="bg" src="assets/bg-making.webp" alt="카페 안쪽" />
+    <div class="bg-veil end"></div>
+    <div class="result">
+      <span class="result-tag">TODAY'S&nbsp; MAGIC&nbsp; BARISTA</span>
+      <h2 id="gradeName">✨ 오늘의 마법 바리스타</h2>
+      <p class="result-msg" id="gradeMsg">오늘도 정말 잘했어요!</p>
+
+      <div class="receipt" id="receipt">
+        <div class="rline coin-row"><span>지갑에 적립한 코인</span><b id="rCoins">+0코인</b></div>
+        <div class="rline total"><span>오늘의 매출</span><b id="rRevenue">₩0</b></div>
+        <div class="rline"><span>서빙한 잔</span><b id="rServed">0잔</b></div>
+        <div class="rline"><span>최고 콤보</span><b id="rCombo">0</b></div>
+        <div class="rline"><span>놓친 주문</span><b id="rMiss">0</b></div>
+        <div class="rline"><span>오늘의 인기 메뉴</span><b id="rBest">—</b></div>
+        <div class="receipt-edge"></div>
+      </div>
+
+      <div class="journal">
+        <span>오늘의 카페 일지</span>
+        <p id="journalLine">—</p>
+      </div>
+
+      <button class="share-btn" id="shareBtn" type="button">📸 결과 공유 / 이미지 저장</button>
+
+      <div class="best-row" id="bestRow">최고 기록 —</div>
+
+      <div class="result-btns">
+        <button class="btn ghost" id="homeBtn">카페 입구로</button>
+        <button class="btn primary" id="againBtn">다시 영업하기</button>
+      </div>
+      <div class="town-actions">
+        <a href="../town/studio/">발레 수업 가기</a>
+        <a href="../town/potions/">정령 포션 주문</a>
+        <a href="../town/?v=20261121m">왕국으로</a>
+        <span>지갑 <b data-coin>0</b>코인</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="../town/assets/town.js?v=20261121m"></script>
+<script src="game.js?v=20261121f"></script>
+</body>
+</html>

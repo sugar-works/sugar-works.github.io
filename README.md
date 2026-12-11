@@ -126,3 +126,11 @@ Update only `sheeny6-cmyk/magic-sugar-game/sugar-works/`. Report the exact commi
 - 복사하면서 뺀 것: `tools/`(검증 스크립트), 게임별 `README.md`·개발 메모, `town/privacy.html`(옛 주소 링크 포함). `og:image` 3건은 `sugar-works.github.io/games/…`로 바꿔 `sheeny6-cmyk` 주소가 게임 페이지에 남지 않게 했습니다.
 - 커버 5장은 원본 아트만으로 새로 조립했습니다(`games/covers/`, 1200×760 webp): 마을은 `palace-court.webp`, 카페는 `bg-entrance.webp` 크롭, 나머지 셋은 게임 안 캐릭터 PNG/내장 스프라이트를 배경 위에 배치. 모바일 2열(세로 크롭)과 데스크톱 4열(가로) 모두에서 주인공이 잘리지 않게 중앙 600px 안에 배치했습니다.
 - 검증(로컬 `python3 -m http.server`): `games/` 아래 HTML 15개 × 390×844·1280×900 = 30회 로드에서 콘솔 오류 0 · HTTP ≥400 0 · 깨진 이미지 0 · 가로 오버플로 0. 사이트 첫 화면에서 `습작` 필터 클릭 → 5장만 표시, 카드 5장 각각 클릭해 `games/…` 새 창 진입과 제목 확인.
+
+## 발레쌤 눈 피하기 (12) 추가 · 모바일 필터 한 줄 정리 (2026-12-11)
+- 사용자 요청으로 `magic-sugar-game/teacher/`(「발레쌤 눈 피하기」)를 `games/teacher/`로 복사하고 WORKS `12`번 카드로 올렸습니다. `data-filter="study"`, `kind: "게임 습작 · 잠입"`, 링크 `games/teacher/`.
+- 개인 아이디가 남아 있던 곳 2군데를 정리했습니다: `og:image`(→ `https://sugar-works.github.io/games/covers/cover-teacher.webp` + `og:url` 추가), 결과 이미지 하단 푸터 문구(`sugar-works.github.io/games/teacher`). 개발 메모·`tools/`는 원본에 없어 뺄 것이 없었고, 나머지 경로는 모두 상대경로(`assets/…`)입니다.
+- 커버 `games/covers/cover-teacher.webp`(1200×760 webp q90, 52KB)는 게임 원본 아트(`sugar-sneak.webp`·`teacher-glare.webp`)만 배경 위에 배치해 조립했습니다(AI 재드로잉 없음, 중앙 600px 안전 영역). `sugar-sneak`의 보디스에 원본 파일 자체에 뚫려 있던 투명 구멍(약 6.5천 px)은 커버 조립본에서만 주변 색으로 메웠습니다 — 게임 안 배경이 분홍이라 플레이 화면에서는 눈에 띄지 않습니다.
+- `workCount`·`workCountAll` `11 → 12`, 정적 HTML의 초기값도 `06 → 12`로 맞췄습니다.
+- 모바일 필터 줄: `.filters`가 `overflow-x:auto`라 390px에서 6개 버튼이 410px로 넘쳐 스크롤됐습니다. ≤740px `gap 6px`·버튼 `9px 11px`/10.5px, ≤420px `9px 12px`/10.5px, ≤380px `8px 9px`/10px로 나눠 360·390·414·430·740px 모두 스크롤 없이 한 줄(390px: 20→345px)에 들어갑니다. 데스크톱(1280px) 규칙은 그대로입니다.
+- 검증: 로컬에서 카드 12장·`전체 12`·`습작` 필터 6장(07–12), `games/teacher/` 시작·플레이 화면 렌더링, 콘솔 오류 0·HTTP ≥400 0·깨진 이미지 0·가로 오버플로 0을 390×844·1280×900에서 확인했습니다.
